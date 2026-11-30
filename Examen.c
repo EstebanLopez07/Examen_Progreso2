@@ -1,5 +1,7 @@
-#include<stdio.h>
-//#include "Registrarlibros.h"//
+#include <stdio.h>
+#include <stdlib.h>
+#include <ctype.h>
+
 
 typedef struct {
     char Titulo[50];
@@ -14,6 +16,12 @@ typedef struct {
 
 void registrarStock(libros *Libro);
 
+void limpiarEntrada(void) {
+    int caracter;
+    while ((caracter = getchar()) != '\n' && caracter != EOF) {
+    }
+}
+
 void registrarLibros(libros *Libros) {
     printf("\n--- Registro de libro ---\n");
 
@@ -23,12 +31,45 @@ void registrarLibros(libros *Libros) {
     printf("Ingrese el autor: ");
     scanf(" %49[^\n]", Libros->autor);
 
-    printf("Ingrese el costo: ");
-    scanf("%f", &Libros->costo);
+    limpiarEntrada();
 
-    do{
+    do {
+        printf("Ingrese el costo (use punto para los decimales): ");
+        char linea[100];
+        char *fin;
+
+        if (fgets(linea, sizeof(linea), stdin) == NULL) {
+            return;
+        }
+        Libros->costo = strtof(linea, &fin);
+        while (isspace((unsigned char)*fin)) {
+            fin++;
+        }
+        if (fin == linea || *fin != '\0' || Libros->costo < 0) {
+            printf("Costo invalido. Ingrese un numero no negativo.\n");
+            Libros->costo = -1;
+        }
+    } while (Libros->costo < 0);
+
+    do {
          printf("Ingrese el ID (A partir de 1000): ");
-         scanf("%d", &Libros->ID);
+         char linea[100];
+         char *fin;
+         long idLeido;
+
+         if (fgets(linea, sizeof(linea), stdin) == NULL) {
+            return;
+         }
+         idLeido = strtol(linea, &fin, 10);
+         while (isspace((unsigned char)*fin)) {
+            fin++;
+         }
+         if (fin == linea || *fin != '\0' || idLeido > 2147483647L || idLeido < -2147483647L - 1) {
+            printf("ID invalido. Ingrese un numero entero.\n");
+            Libros->ID = 0;
+            continue;
+         }
+         Libros->ID = (int)idLeido;
 
          if(Libros->ID < 1000){
             printf("El ID debe ser mayor o igual a 1000. Intente nuevamente.\n");
